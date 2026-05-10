@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Revenue Weekly Report</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #14171e;
+    --surface2: #1c2028;
+    --border: #2a2f3d;
+    --accent: #00e5a0;
+    --accent2: #4f8cff;
+    --accent3: #ff6b6b;
+    --warn: #f5a623;
+    --text: #e8eaf0;
+    --text2: #7c8494;
+    --text3: #4a5060;
+    --bd: #00e5a0;
+    --mkt: #4f8cff;
+    --pn: #c97bff;
+    --radius: 10px;
+    --mono: 'DM Mono', monospace;
+    --sans: 'Sora', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    border-bottom: 1px solid var(--border);
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 100;
+  }
+  .header-left { display: flex; align-items: center; gap: 12px; }
+  .logo-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity:1; } 50% { opacity:.4; }
+  }
+  .header-title { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text2); }
+  .week-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 20px;
+    color: var(--text2);
+  }
+  .edit-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-family: var(--sans);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .edit-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── LAYOUT ── */
+  .main { padding: 20px 24px 60px; max-width: 1200px; margin: 0 auto; }
+
+  /* ── BLOCK HEADER ── */
+  .block-header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    align-items: center;
+  }
+  .block-label { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--text3); margin-bottom: 4px; }
+  .block-name { font-size: 22px; font-weight: 700; color: var(--text); }
+  .block-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .kpi-row { display: flex; gap: 24px; flex-wrap: wrap; }
+  .kpi-item { text-align: right; }
+  .kpi-val { font-family: var(--mono); font-size: 24px; font-weight: 500; }
+  .kpi-lbl { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--text3); }
+  .kpi-green { color: var(--accent); }
+  .kpi-blue  { color: var(--accent2); }
+  .kpi-warn  { color: var(--warn); }
+
+  /* ── RUNRATE BAR ── */
+  .runrate-wrap { margin-bottom: 16px; }
+  .runrate-bar-bg {
+    background: var(--surface2);
+    border-radius: 4px;
+    height: 6px;
+    overflow: hidden;
+  }
+  .runrate-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: var(--accent);
+    transition: width .6s cubic-bezier(.4,0,.2,1);
+  }
+  .runrate-labels {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    margin-top: 4px;
+  }
+
+  /* ── TEAM GRID ── */
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 768px) {
+    .team-grid { grid-template-columns: 1fr; }
+  }
+
+  .team-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    transition: border-color .2s;
+    cursor: pointer;
+  }
+  .team-card:hover { border-color: var(--accent); }
+  .team-card.bd  { --tc: var(--bd); }
+  .team-card.mkt { --tc: var(--mkt); }
+  .team-card.pn  { --tc: var(--pn); }
+
+  .team-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .team-name {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--tc);
+  }
+  .team-manager { font-size: 11px; color: var(--text2); }
+
+  .team-numbers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .tn { background: var(--surface2); border-radius: 6px; padding: 8px 10px; }
+  .tn-val { font-family: var(--mono); font-size: 15px; font-weight: 500; color: var(--tc); }
+  .tn-lbl { font-size: 10px; color: var(--text3); margin-top: 1px; }
+
+  .mini-bar-bg { background: var(--surface2); border-radius: 3px; height: 4px; overflow: hidden; margin-bottom: 8px; }
+  .mini-bar-fill { height: 100%; border-radius: 3px; background: var(--tc); }
+
+  .team-pct { font-family: var(--mono); font-size: 11px; color: var(--tc); }
+
+  /* ── FUNNEL ── */
+  .funnel-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--text3);
+    margin-bottom: 14px;
+  }
+  .funnel-stages {
+    display: flex;
+    gap: 6px;
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+  .stage {
+    flex: 1;
+    min-width: 80px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 8px;
+    text-align: center;
+    position: relative;
+  }
+  .stage-name { font-size: 9px; text-transform: uppercase; letter-spacing: .08em; color: var(--text3); margin-bottom: 4px; }
+  .stage-val  { font-family: var(--mono); font-size: 18px; font-weight: 500; color: var(--text); }
+  .stage-conv { font-size: 9px; color: var(--text3); margin-top: 2px; }
+  .stage.highlighted .stage-val { color: var(--accent); }
+
+  /* ── CLIENTS TABLE ── */
+  .clients-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .clients-table { width: 100%; border-collapse: collapse; }
+  .clients-table th {
+    text-align: left;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--text3);
+    padding: 0 8px 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .clients-table td {
+    padding: 8px 8px 8px 0;
+    font-size: 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .clients-table tr:last-child td { border-bottom: none; }
+  .status-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-family: var(--mono);
+    font-weight: 500;
+  }
+  .s-brief    { background: rgba(79,140,255,.15); color: var(--accent2); }
+  .s-verbal   { background: rgba(0,229,160,.15);  color: var(--accent); }
+  .s-contract { background: rgba(0,229,160,.25);  color: var(--accent); }
+  .s-quotation{ background: rgba(245,166,35,.15); color: var(--warn); }
+  .s-lead     { background: rgba(255,255,255,.08); color: var(--text2); }
+  .client-size { font-family: var(--mono); font-size: 11px; color: var(--text2); }
+  .client-owner { font-size: 11px; color: var(--text2); }
+
+  /* ── WORKSTREAMS ── */
+  .ws-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .ws-list { display: flex; flex-direction: column; gap: 8px; }
+  .ws-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    background: var(--surface2);
+    border-radius: 6px;
+  }
+  .ws-dot {
+    width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+  }
+  .ws-dot.green  { background: var(--accent); }
+  .ws-dot.yellow { background: var(--warn); }
+  .ws-dot.red    { background: var(--accent3); }
+  .ws-name { flex: 1; font-size: 12px; }
+  .ws-owner { font-size: 11px; color: var(--text3); width: 80px; text-align: right; flex-shrink: 0; }
+  .ws-status { font-size: 10px; font-family: var(--mono); color: var(--text2); width: 80px; text-align: right; flex-shrink: 0; }
+
+  /* ── MEMBER ROWS ── */
+  .members-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .member-row {
+    display: grid;
+    grid-template-columns: 140px 1fr repeat(3,70px) 90px;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+  @media (max-width:600px) {
+    .member-row { grid-template-columns: 1fr 1fr; }
+  }
+  .member-row.header-row { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--text3); }
+  .member-row:last-child { border-bottom: none; }
+  .member-name { font-weight: 600; }
+  .member-team-tag {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    padding: 1px 6px;
+    border-radius: 3px;
+    margin-left: 6px;
+  }
+  .tag-bd  { background: rgba(0,229,160,.15); color: var(--bd); }
+  .tag-mkt { background: rgba(79,140,255,.15); color: var(--mkt); }
+  .tag-pn  { background: rgba(201,123,255,.15); color: var(--pn); }
+
+  .pct-cell { font-family: var(--mono); font-size: 12px; }
+  .pct-ok   { color: var(--accent); }
+  .pct-warn { color: var(--warn); }
+  .pct-bad  { color: var(--accent3); }
+
+  /* ── MODAL / EDIT PANEL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.7);
+    z-index: 200;
+    overflow-y: auto;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; align-items: flex-start; justify-content: center; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    width: 100%;
+    max-width: 700px;
+    margin: auto;
+    animation: slideIn .25s ease;
+  }
+  @keyframes slideIn { from { transform: translateY(16px); opacity:0; } to { transform: translateY(0); opacity:1; } }
+  .modal-title { font-size: 16px; font-weight: 700; margin-bottom: 20px; }
+  .modal-close {
+    float: right; background: none; border: none;
+    color: var(--text2); font-size: 20px; cursor: pointer; line-height: 1;
+    margin-left: 8px;
+  }
+
+  .form-section { margin-bottom: 24px; }
+  .form-section-title {
+    font-size: 10px; text-transform: uppercase; letter-spacing: .1em;
+    color: var(--text3); margin-bottom: 12px;
+    padding-bottom: 6px; border-bottom: 1px solid var(--border);
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+  @media (max-width:500px) { .form-grid, .form-grid.three { grid-template-columns: 1fr; } }
+
+  .field label { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--text3); display: block; margin-bottom: 4px; }
+  .field input, .field textarea, .field select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    padding: 7px 10px;
+    outline: none;
+    transition: border-color .2s;
+    -webkit-appearance: none;
+  }
+  .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--accent); }
+  .field textarea { resize: vertical; min-height: 70px; }
+
+  .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+  .btn-save {
+    background: var(--accent); color: #000;
+    border: none; border-radius: 6px; padding: 8px 20px;
+    font-family: var(--sans); font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: opacity .2s;
+  }
+  .btn-save:hover { opacity: .85; }
+  .btn-cancel { background: none; border: 1px solid var(--border); color: var(--text2); border-radius: 6px; padding: 8px 16px; font-family: var(--sans); font-size: 13px; cursor: pointer; }
+
+  /* ── TABS ── */
+  .tabs { display: flex; gap: 4px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tab {
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text2);
+    transition: all .2s;
+    letter-spacing: .04em;
+  }
+  .tab.active-bd  { border-color: var(--bd);  color: var(--bd);  background: rgba(0,229,160,.08); }
+  .tab.active-mkt { border-color: var(--mkt); color: var(--mkt); background: rgba(79,140,255,.08); }
+  .tab.active-pn  { border-color: var(--pn);  color: var(--pn);  background: rgba(201,123,255,.08); }
+  .tab.active-all { border-color: var(--text2); color: var(--text); background: var(--surface2); }
+
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* ── DIVIDER ── */
+  .divider-label {
+    font-size: 10px; text-transform: uppercase; letter-spacing: .1em;
+    color: var(--text3); margin: 20px 0 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .divider-label::after { content:''; flex:1; height:1px; background: var(--border); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .main { padding: 14px 12px 60px; }
+    .block-header { grid-template-columns: 1fr; }
+    .kpi-row { justify-content: flex-start; }
+    .kpi-item { text-align: left; }
+    .funnel-stages { gap: 4px; }
+    .stage { min-width: 60px; padding: 8px 4px; }
+    .stage-val { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="logo-dot"></div>
+    <span class="header-title">Revenue Weekly Report</span>
+    <span class="week-badge" id="weekBadge">W5 Q2 · 2026</span>
+  </div>
+  <button class="edit-btn" onclick="openModal()">Cập nhật data</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- BLOCK OVERVIEW -->
+  <div class="block-header">
+    <div>
+      <div class="block-label">Anh Sơn · Chief Revenue Officer</div>
+      <div class="block-name">Revenue Block</div>
+      <div class="block-sub" id="blockSub">3 teams · 9 members</div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi-item">
+        <div class="kpi-val kpi-green" id="blockActual">980M</div>
+        <div class="kpi-lbl">Actual (VND)</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-val kpi-blue" id="blockTarget">1.5B</div>
+        <div class="kpi-lbl">Target (VND)</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-val kpi-warn" id="blockRunrate">65%</div>
+        <div class="kpi-lbl">Runrate</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RUNRATE BAR -->
+  <div class="runrate-wrap">
+    <div class="runrate-bar-bg">
+      <div class="runrate-bar-fill" id="blockBar" style="width:65%"></div>
+    </div>
+    <div class="runrate-labels">
+      <span>0</span><span id="blockBarPct">65% hoàn thành tuần</span><span id="blockTargetLbl">Target: 1.5B</span>
+    </div>
+  </div>
+
+  <!-- TEAM CARDS -->
+  <div class="team-grid">
+    <!-- BD -->
+    <div class="team-card bd" onclick="switchTab('bd')">
+      <div class="team-top">
+        <span class="team-name">BD</span>
+        <span class="team-manager" id="bdManager">Mgr: Chị Lan</span>
+      </div>
+      <div class="team-numbers">
+        <div class="tn">
+          <div class="tn-val" id="bdActual">450M</div>
+          <div class="tn-lbl">Actual</div>
+        </div>
+        <div class="tn">
+          <div class="tn-val" id="bdTarget">600M</div>
+          <div class="tn-lbl">Target</div>
+        </div>
+      </div>
+      <div class="mini-bar-bg"><div class="mini-bar-fill" id="bdBar" style="width:75%"></div></div>
+      <div class="team-pct" id="bdPct">75%</div>
+    </div>
+
+    <!-- MKT -->
+    <div class="team-card mkt" onclick="switchTab('mkt')">
+      <div class="team-top">
+        <span class="team-name">MKT</span>
+        <span class="team-manager" id="mktManager">Mgr: Anh Bảo</span>
+      </div>
+      <div class="team-numbers">
+        <div class="tn">
+          <div class="tn-val" id="mktActual">280M</div>
+          <div class="tn-lbl">Actual</div>
+        </div>
+        <div class="tn">
+          <div class="tn-val" id="mktTarget">500M</div>
+          <div class="tn-lbl">Target</div>
+        </div>
+      </div>
+      <div class="mini-bar-bg"><div class="mini-bar-fill" id="mktBar" style="width:56%"></div></div>
+      <div class="team-pct" id="mktPct">56%</div>
+    </div>
+
+    <!-- PN -->
+    <div class="team-card pn" onclick="switchTab('pn')">
+      <div class="team-top">
+        <span class="team-name">Partnership</span>
+        <span class="team-manager" id="pnManager">Mgr: Chị Mai</span>
+      </div>
+      <div class="team-numbers">
+        <div class="tn">
+          <div class="tn-val" id="pnActual">250M</div>
+          <div class="tn-lbl">Actual</div>
+        </div>
+        <div class="tn">
+          <div class="tn-val" id="pnTarget">400M</div>
+          <div class="tn-lbl">Target</div>
+        </div>
+      </div>
+      <div class="mini-bar-bg"><div class="mini-bar-fill" id="pnBar" style="width:63%"></div></div>
+      <div class="team-pct" id="pnPct">63%</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active-all" id="tab-all" onclick="switchTab('all')">Tất cả</div>
+    <div class="tab" id="tab-bd"  onclick="switchTab('bd')">BD</div>
+    <div class="tab" id="tab-mkt" onclick="switchTab('mkt')">Marketing</div>
+    <div class="tab" id="tab-pn"  onclick="switchTab('pn')">Partnership</div>
+  </div>
+
+  <!-- ════════ ALL TAB ════════ -->
+  <div class="tab-pane active" id="pane-all">
+
+    <!-- Full funnel BD (khối BD là core funnel) -->
+    <div class="funnel-section">
+      <div class="section-title">BD Full Funnel — Tuần này (toàn khối)</div>
+      <div class="funnel-stages" id="funnelAll">
+        <!-- rendered by JS -->
+      </div>
+    </div>
+
+    <!-- Members overview -->
+    <div class="members-section">
+      <div class="section-title">Performance từng cá nhân</div>
+      <div class="member-row header-row">
+        <span>Tên</span><span>Vertical</span>
+        <span>Target</span><span>Actual</span><span>%</span><span>Funnel stage</span>
+      </div>
+      <div id="memberRows"></div>
+    </div>
+
+    <!-- Top clients -->
+    <div class="clients-section">
+      <div class="section-title">Key Clients đang follow — tất cả team</div>
+      <table class="clients-table">
+        <thead><tr>
+          <th>Client</th><th>Team</th><th>Deal size</th><th>Stage</th><th>Owner</th><th>Note</th>
+        </tr></thead>
+        <tbody id="clientRowsAll"></tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- ════════ BD TAB ════════ -->
+  <div class="tab-pane" id="pane-bd">
+    <div class="funnel-section">
+      <div class="section-title">BD Funnel — Tuần này</div>
+      <div class="funnel-stages" id="funnelBD"></div>
+    </div>
+    <div class="ws-section">
+      <div class="section-title">Workstreams BD</div>
+      <div class="ws-list" id="wsBD"></div>
+    </div>
+    <div class="clients-section">
+      <div class="section-title">Key Clients — BD</div>
+      <table class="clients-table">
+        <thead><tr><th>Client</th><th>Deal size</th><th>Stage</th><th>Owner</th><th>Note</th></tr></thead>
+        <tbody id="clientRowsBD"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ════════ MKT TAB ════════ -->
+  <div class="tab-pane" id="pane-mkt">
+    <div class="funnel-section">
+      <div class="section-title">MKT Metrics — Tuần này</div>
+      <div class="funnel-stages" id="funnelMKT"></div>
+    </div>
+    <div class="ws-section">
+      <div class="section-title">Workstreams MKT</div>
+      <div class="ws-list" id="wsMKT"></div>
+    </div>
+  </div>
+
+  <!-- ════════ PN TAB ════════ -->
+  <div class="tab-pane" id="pane-pn">
+    <div class="funnel-section">
+      <div class="section-title">Partnership Metrics — Tuần này</div>
+      <div class="funnel-stages" id="funnelPN"></div>
+    </div>
+    <div class="ws-section">
+      <div class="section-title">Workstreams Partnership</div>
+      <div class="ws-list" id="wsPN"></div>
+    </div>
+    <div class="clients-section">
+      <div class="section-title">Key Partners đang follow</div>
+      <table class="clients-table">
+        <thead><tr><th>Partner</th><th>Est. value</th><th>Stage</th><th>Owner</th><th>Note</th></tr></thead>
+        <tbody id="clientRowsPN"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- ══ EDIT MODAL ══ -->
+<div class="modal-overlay" id="modalOverlay">
+<div class="modal">
+  <div class="modal-title">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    Cập nhật Weekly Data
+  </div>
+
+  <!-- WEEK -->
+  <div class="form-section">
+    <div class="form-section-title">Thông tin chung</div>
+    <div class="form-grid">
+      <div class="field"><label>Tuần số</label><input type="number" id="f_week" value="20"></div>
+      <div class="field"><label>Năm</label><input type="number" id="f_year" value="2025"></div>
+    </div>
+  </div>
+
+  <!-- BD -->
+  <div class="form-section">
+    <div class="form-section-title" style="color:var(--bd)">Team BD</div>
+    <div class="form-grid">
+      <div class="field"><label>Manager</label><input type="text" id="f_bdMgr" value="Chị Lan"></div>
+      <div class="field"><label>Target tuần (VND)</label><input type="text" id="f_bdTarget" value="600000000"></div>
+      <div class="field"><label>Actual tuần (VND)</label><input type="text" id="f_bdActual" value="450000000"></div>
+    </div>
+    <div class="form-grid three" style="margin-top:8px">
+      <div class="field"><label>Lead</label><input type="number" id="f_bd_lead" value="42"></div>
+      <div class="field"><label>Qualified Lead</label><input type="number" id="f_bd_ql" value="28"></div>
+      <div class="field"><label>Brief</label><input type="number" id="f_bd_brief" value="18"></div>
+      <div class="field"><label>Qual. Brief</label><input type="number" id="f_bd_qb" value="11"></div>
+      <div class="field"><label>Quotation Sent</label><input type="number" id="f_bd_quot" value="7"></div>
+      <div class="field"><label>Verbal Confirm</label><input type="number" id="f_bd_verbal" value="4"></div>
+      <div class="field"><label>Contract</label><input type="number" id="f_bd_contract" value="2"></div>
+    </div>
+    <div class="field" style="margin-top:8px">
+      <label>Workstreams (mỗi dòng: Tên | owner | status)</label>
+      <textarea id="f_bdWS">Outreach FMCG Beverage Q3|Jolie|On track
+Thaco contract follow-up|Ngọc|Blocked
+RE pipeline build Q2|Minh|In progress</textarea>
+    </div>
+    <div class="field" style="margin-top:8px">
+      <label>Key Clients (mỗi dòng: Tên | deal size | stage | owner | note)</label>
+      <textarea id="f_bdClients">Thaco Auto|250M|Verbal Confirm|Ngọc|Chờ discount policy
+NovaGroup|180M|Brief|Minh|NDA đang xử lý
+Sabeco|150M|Qualified Lead|Jolie|First contact sent
+VIFON|120M|Brief|Lan|Vendor qual gửi rồi</textarea>
+    </div>
+    <div class="field" style="margin-top:8px">
+      <label>Members BD (mỗi dòng: Tên | vertical | target | actual | funnel stage)</label>
+      <textarea id="f_bdMembers">Ngọc (Jolie)|Auto, RE|250M|200M|Verbal Confirm
+Minh|FMCG, Finance|200M|150M|Brief
+Lan|Health, Beauty|150M|100M|Quotation Sent</textarea>
+    </div>
+  </div>
+
+  <!-- MKT -->
+  <div class="form-section">
+    <div class="form-section-title" style="color:var(--mkt)">Team Marketing</div>
+    <div class="form-grid">
+      <div class="field"><label>Manager</label><input type="text" id="f_mktMgr" value="Anh Bảo"></div>
+      <div class="field"><label>Target tuần</label><input type="text" id="f_mktTarget" value="500000000"></div>
+      <div class="field"><label>Actual tuần</label><input type="text" id="f_mktActual" value="280000000"></div>
+    </div>
+    <div class="form-grid three" style="margin-top:8px">
+      <div class="field"><label>Inbound Leads</label><input type="number" id="f_mkt_leads" value="34"></div>
+      <div class="field"><label>MQL</label><input type="number" id="f_mkt_mql" value="18"></div>
+      <div class="field"><label>SQL</label><input type="number" id="f_mkt_sql" value="9"></div>
+      <div class="field"><label>Content Published</label><input type="number" id="f_mkt_content" value="12"></div>
+      <div class="field"><label>Campaign Live</label><input type="number" id="f_mkt_campaign" value="5"></div>
+      <div class="field"><label>Event / Webinar</label><input type="number" id="f_mkt_event" value="1"></div>
+    </div>
+    <div class="field" style="margin-top:8px">
+      <label>Workstreams MKT (mỗi dòng: Tên | owner | status)</label>
+      <textarea id="f_mktWS">MMC Case Study — Ahamove|Hà|On track
+Q3 FMCG Campaign Brief|Bảo|In progress
+LinkedIn Credential Series|Tú|On track</textarea>
+    </div>
+    <div class="field" style="margin-top:8px">
+      <label>Members MKT (mỗi dòng: Tên | focus | target | actual | metric)</label>
+      <textarea id="f_mktMembers">Hà|Content & Case Study|200M|130M|12 content
+Tú|Campaign & Event|200M|90M|5 campaign
+Bảo (Mgr)|Strategy|100M|60M|3 SQL</textarea>
+    </div>
+  </div>
+
+  <!-- PN -->
+  <div class="form-section">
+    <div class="form-section-title" style="color:var(--pn)">Team Partnership</div>
+    <div class="form-grid">
+      <div class="field"><label>Manager</label><input type="text" id="f_pnMgr" value="Chị Mai"></div>
+      <div class="field"><label>Target tuần</label><input type="text" id="f_pnTarget" value="400000000"></div>
+      <div class="field"><label>Actual tuần</label><input type="text" id="f_pnActual" value="250000000"></div>
+    </div>
+    <div class="form-grid three" style="margin-top:8px">
+      <div class="field"><label>Partner Mới</label><input type="number" id="f_pn_new" value="3"></div>
+      <div class="field"><label>Deal Referred</label><input type="number" id="f_pn_referred" value="8"></div>
+      <div class="field"><label>Deal Closed via PN</label><input type="number" id="f_pn_closed" value="2"></div>
+      <div class="field"><label>Partner Meeting</label><input type="number" id="f_pn_meeting" value="6"></div>
+      <div class="field"><label>Active Partners</label><input type="number" id="f_pn_active" value="24"></div>
+    </div>
+    <div class="field" style="margin-top:8px">
+      <label>Workstreams PN (mỗi dòng: Tên | owner | status)</label>
+      <textarea id="f_pnWS">Koa-Sha Vietnam onboarding|Phương|On track
+Referral program Q2 review|Mai|In progress
+Vendor network expansion|Dũng|Blocked</textarea>
+    </div>
+    <div class="field" style="margin-top:8px">
+      <label>Key Partners (mỗi dòng: Tên | est. value | stage | owner | note)</label>
+      <textarea id="f_pnClients">Koa-Sha Vietnam|80M|Negotiation|Phương|Onboarding Q2
+Partner A|60M|Active|Dũng|Renewal tháng 6
+Partner B|50M|Prospecting|Mai|First meeting done</textarea>
+    </div>
+    <div class="field" style="margin-top:8px">
+      <label>Members PN (mỗi dòng: Tên | focus | target | actual | metric)</label>
+      <textarea id="f_pnMembers">Phương|Tech Partners|150M|100M|3 new
+Dũng|Agency Partners|150M|90M|2 referred
+Mai (Mgr)|Strategy|100M|60M|6 meetings</textarea>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn-cancel" onclick="closeModal()">Hủy</button>
+    <button class="btn-save" onclick="saveData()">Lưu & cập nhật</button>
+  </div>
+</div>
+</div>
+
+<script>
+// ── HELPERS ──
+const fmt = n => {
+  if (n >= 1e9) return (n/1e9).toFixed(1).replace(/\.0$/,'') + 'B';
+  if (n >= 1e6) return (n/1e6).toFixed(0) + 'M';
+  return n.toLocaleString('vi-VN');
+};
+const pct = (a,b) => b ? Math.round(a/b*100) : 0;
+const pctClass = p => p >= 80 ? 'pct-ok' : p >= 60 ? 'pct-warn' : 'pct-bad';
+
+const stageClass = s => {
+  s = (s||'').toLowerCase();
+  if (s.includes('contract')) return 's-contract';
+  if (s.includes('verbal'))   return 's-verbal';
+  if (s.includes('quotation')||s.includes('quot')) return 's-quotation';
+  if (s.includes('brief'))    return 's-brief';
+  return 's-lead';
+};
+
+const wsClass = s => {
+  s = (s||'').toLowerCase();
+  if (s.includes('block')) return 'red';
+  if (s.includes('track')) return 'green';
+  return 'yellow';
+};
+
+function parseLinesOf(text, cols) {
+  return text.trim().split('\n').filter(Boolean).map(line => {
+    const parts = line.split('|').map(x=>x.trim());
+    const obj = {};
+    cols.forEach((c,i) => obj[c] = parts[i]||'');
+    return obj;
+  });
+}
+
+// ── RENDER ──
+function renderFunnel(containerId, stages) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = stages.map((s,i) => {
+    const conv = i > 0 && stages[i-1].val > 0
+      ? `→ ${Math.round(s.val/stages[i-1].val*100)}%` : '';
+    const hi = s.highlight ? ' highlighted' : '';
+    return `<div class="stage${hi}">
+      <div class="stage-name">${s.name}</div>
+      <div class="stage-val">${s.val}</div>
+      <div class="stage-conv">${conv}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderWS(containerId, items) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = items.map(w => `
+    <div class="ws-item">
+      <div class="ws-dot ${wsClass(w.status)}"></div>
+      <span class="ws-name">${w.name}</span>
+      <span class="ws-owner">${w.owner}</span>
+      <span class="ws-status">${w.status}</span>
+    </div>
+  `).join('');
+}
+
+function renderClients(containerId, clients, withTeam) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = clients.map(c => `
+    <tr>
+      <td><strong>${c.name}</strong></td>
+      ${withTeam ? `<td><span class="status-tag s-lead">${c.team||''}</span></td>` : ''}
+      <td class="client-size">${c.size}</td>
+      <td><span class="status-tag ${stageClass(c.stage)}">${c.stage}</span></td>
+      <td class="client-owner">${c.owner}</td>
+      <td style="color:var(--text2);font-size:11px">${c.note||''}</td>
+    </tr>
+  `).join('');
+}
+
+function renderMembers(containerId, members, tag) {
+  const el = document.getElementById(containerId);
+  el.innerHTML += members.map(m => {
+    const p = pct(parseVal(m.actual), parseVal(m.target));
+    return `<div class="member-row">
+      <span class="member-name">${m.name}<span class="member-team-tag tag-${tag}">${tag.toUpperCase()}</span></span>
+      <span style="font-size:11px;color:var(--text2)">${m.vertical||m.focus||''}</span>
+      <span style="font-family:var(--mono);font-size:11px">${m.target}</span>
+      <span style="font-family:var(--mono);font-size:11px">${m.actual}</span>
+      <span class="pct-cell ${pctClass(p)}">${p}%</span>
+      <span style="font-size:11px;color:var(--text2)">${m.stage||m.metric||''}</span>
+    </div>`;
+  }).join('');
+}
+
+function parseVal(s) {
+  if (!s) return 0;
+  s = s.replace(/[,\s]/g,'').toUpperCase();
+  if (s.endsWith('B')) return parseFloat(s)*1e9;
+  if (s.endsWith('M')) return parseFloat(s)*1e6;
+  return parseFloat(s)||0;
+}
+
+// ── SAVE & RENDER ALL ──
+function saveData() {
+  // week
+  const week = document.getElementById('f_week').value;
+  const year = document.getElementById('f_year').value;
+  document.getElementById('weekBadge').textContent = `W${week} · ${year}`;
+
+  // BD
+  const bdT = parseVal(document.getElementById('f_bdTarget').value);
+  const bdA = parseVal(document.getElementById('f_bdActual').value);
+  const bdP = pct(bdA, bdT);
+  document.getElementById('bdManager').textContent = 'Mgr: ' + document.getElementById('f_bdMgr').value;
+  document.getElementById('bdActual').textContent  = fmt(bdA);
+  document.getElementById('bdTarget').textContent  = fmt(bdT);
+  document.getElementById('bdPct').textContent     = bdP + '%';
+  document.getElementById('bdBar').style.width     = Math.min(bdP,100) + '%';
+
+  // MKT
+  const mktT = parseVal(document.getElementById('f_mktTarget').value);
+  const mktA = parseVal(document.getElementById('f_mktActual').value);
+  const mktP = pct(mktA, mktT);
+  document.getElementById('mktManager').textContent = 'Mgr: ' + document.getElementById('f_mktMgr').value;
+  document.getElementById('mktActual').textContent  = fmt(mktA);
+  document.getElementById('mktTarget').textContent  = fmt(mktT);
+  document.getElementById('mktPct').textContent     = mktP + '%';
+  document.getElementById('mktBar').style.width     = Math.min(mktP,100) + '%';
+
+  // PN
+  const pnT = parseVal(document.getElementById('f_pnTarget').value);
+  const pnA = parseVal(document.getElementById('f_pnActual').value);
+  const pnP = pct(pnA, pnT);
+  document.getElementById('pnManager').textContent = 'Mgr: ' + document.getElementById('f_pnMgr').value;
+  document.getElementById('pnActual').textContent  = fmt(pnA);
+  document.getElementById('pnTarget').textContent  = fmt(pnT);
+  document.getElementById('pnPct').textContent     = pnP + '%';
+  document.getElementById('pnBar').style.width     = Math.min(pnP,100) + '%';
+
+  // Block totals
+  const totT = bdT + mktT + pnT;
+  const totA = bdA + mktA + pnA;
+  const totP = pct(totA, totT);
+  document.getElementById('blockActual').textContent  = fmt(totA);
+  document.getElementById('blockTarget').textContent  = fmt(totT);
+  document.getElementById('blockRunrate').textContent = totP + '%';
+  document.getElementById('blockBar').style.width     = Math.min(totP,100) + '%';
+  document.getElementById('blockBarPct').textContent  = totP + '% hoàn thành tuần';
+  document.getElementById('blockTargetLbl').textContent = 'Target: ' + fmt(totT);
+
+  // Funnels
+  const bdFunnel = [
+    {name:'Lead',      val: +document.getElementById('f_bd_lead').value},
+    {name:'Qual. Lead',val: +document.getElementById('f_bd_ql').value},
+    {name:'Brief',     val: +document.getElementById('f_bd_brief').value},
+    {name:'Qual. Brief',val:+document.getElementById('f_bd_qb').value},
+    {name:'Quotation', val: +document.getElementById('f_bd_quot').value},
+    {name:'Verbal',    val: +document.getElementById('f_bd_verbal').value, highlight:true},
+    {name:'Contract',  val: +document.getElementById('f_bd_contract').value, highlight:true},
+  ];
+  renderFunnel('funnelAll', bdFunnel);
+  renderFunnel('funnelBD',  bdFunnel);
+
+  const mktFunnel = [
+    {name:'Inbound Leads', val: +document.getElementById('f_mkt_leads').value},
+    {name:'MQL',           val: +document.getElementById('f_mkt_mql').value},
+    {name:'SQL',           val: +document.getElementById('f_mkt_sql').value, highlight:true},
+    {name:'Content Pub.',  val: +document.getElementById('f_mkt_content').value},
+    {name:'Campaign Live', val: +document.getElementById('f_mkt_campaign').value},
+    {name:'Event/Webinar', val: +document.getElementById('f_mkt_event').value},
+  ];
+  renderFunnel('funnelMKT', mktFunnel);
+
+  const pnFunnel = [
+    {name:'Active Partners', val: +document.getElementById('f_pn_active').value},
+    {name:'Partner Meetings',val: +document.getElementById('f_pn_meeting').value},
+    {name:'Deals Referred',  val: +document.getElementById('f_pn_referred').value},
+    {name:'Partner New',     val: +document.getElementById('f_pn_new').value},
+    {name:'Deals Closed',    val: +document.getElementById('f_pn_closed').value, highlight:true},
+  ];
+  renderFunnel('funnelPN', pnFunnel);
+
+  // Workstreams
+  const bdWS  = parseLinesOf(document.getElementById('f_bdWS').value,  ['name','owner','status']);
+  const mktWS = parseLinesOf(document.getElementById('f_mktWS').value, ['name','owner','status']);
+  const pnWS  = parseLinesOf(document.getElementById('f_pnWS').value,  ['name','owner','status']);
+  renderWS('wsBD',  bdWS);
+  renderWS('wsMKT', mktWS);
+  renderWS('wsPN',  pnWS);
+
+  // Clients
+  const bdClients  = parseLinesOf(document.getElementById('f_bdClients').value,  ['name','size','stage','owner','note']).map(c=>({...c, team:'BD'}));
+  const pnClients  = parseLinesOf(document.getElementById('f_pnClients').value,  ['name','size','stage','owner','note']).map(c=>({...c, team:'PN'}));
+  renderClients('clientRowsBD',  bdClients,  false);
+  renderClients('clientRowsPN',  pnClients,  false);
+  renderClients('clientRowsAll', [...bdClients, ...pnClients], true);
+
+  // Members
+  const bdMembers  = parseLinesOf(document.getElementById('f_bdMembers').value,  ['name','vertical','target','actual','stage']);
+  const mktMembers = parseLinesOf(document.getElementById('f_mktMembers').value, ['name','focus','target','actual','metric']);
+  const pnMembers  = parseLinesOf(document.getElementById('f_pnMembers').value,  ['name','focus','target','actual','metric']);
+  document.getElementById('memberRows').innerHTML = '';
+  renderMembers('memberRows', bdMembers,  'bd');
+  renderMembers('memberRows', mktMembers, 'mkt');
+  renderMembers('memberRows', pnMembers,  'pn');
+
+  closeModal();
+}
+
+// ── TABS ──
+function switchTab(t) {
+  ['all','bd','mkt','pn'].forEach(id => {
+    document.getElementById('tab-'+id).className = 'tab';
+    document.getElementById('pane-'+id).className = 'tab-pane';
+  });
+  document.getElementById('tab-'+t).className  = `tab active-${t}`;
+  document.getElementById('pane-'+t).className = 'tab-pane active';
+}
+
+// ── MODAL ──
+function openModal()  { document.getElementById('modalOverlay').classList.add('open'); }
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+document.getElementById('modalOverlay').addEventListener('click', function(e){
+  if (e.target === this) closeModal();
+});
+
+// ── INIT — pre-fill with real data from W5 Q2 2026 ──
+function prefillData() {
+  // Week info
+  document.getElementById('f_week').value = 'W5 Q2';
+  document.getElementById('f_year').value = '2026';
+
+  // BD (Đại — BD Team Lead)
+  // GP2 New actual QTD: 125,281,269đ ≈ 125M. Target Q2: 2,925,000,000đ
+  // For weekly view: funnel QTD, target weekly estimated
+  document.getElementById('f_bdMgr').value = 'Đại (BD Lead)';
+  document.getElementById('f_bdTarget').value = '2925000000';
+  document.getElementById('f_bdActual').value = '125281269';
+  document.getElementById('f_bd_lead').value = '73';
+  document.getElementById('f_bd_ql').value = '56';
+  document.getElementById('f_bd_brief').value = '7';
+  document.getElementById('f_bd_qb').value = '6';
+  document.getElementById('f_bd_quot').value = '4';
+  document.getElementById('f_bd_verbal').value = '0';
+  document.getElementById('f_bd_contract').value = '1';
+
+  document.getElementById('f_bdWS').value =
+`Techcombank Pitching — cần align direction anh Sơn|Đại|Blocked/Pending
+Vendor List Onboarding — 58 brand, 14 approved|All BD|In progress
+Vertical Re-organization (Chaebol mapping)|Đại|In progress
+Training BD Team Tuần 7 (2 buổi)|Đại|On track`;
+
+  document.getElementById('f_bdClients').value =
+`Kiến Á (Execution)|800M GP2|Execution|My|1st payment T5 sắp phát sinh
+Koasha Lixco Bondy|7B QS|Quotation Sent|Ngọc|Đã gửi R2, chờ feedback
+Vifon|4B/880M GP2|Brief|Ngọc|Đang qualify lên QB
+Nha Khoa Sài Gòn Tâm Đức|6.15B Rev|Quotation Sent|Đại|Đợi KH chốt budget
+Phú Mỹ Hưng - Hồng Hạc City|TBD|Brief|Phương|Meeting T2 11/5
+Techcombank|Tier-1|Brief|Đại|Làm bài — cần direction anh Sơn
+Mitsubishi (Raizeone)|TBD|Quotation Sent|Ngọc|Done báo giá, đợi brand duyệt
+Domesco (UGC + Repositioning)|TBD|Brief|My|Deadline 14/5
+Manulife|24.5B QB|Qualified Brief|My|Push lên Verbal
+Thaco Auto|TBD|Qualified Brief|Phương|Sửa proposal, catchup T2 6h`;
+
+  document.getElementById('f_bdMembers').value =
+`My (Hoài My)|RE, Health, Auto, FMCG|TBD|Kiến Á 800M|Execution
+Ngọc (NUP Lead)|FMCG, Beauty, Home|TBD|Vifon+Koasha|QB/QS
+Phương|Auto, RE, Beauty|TBD|Thaco, Phú Mỹ Hưng|Brief
+Đại (Team Lead)|Finance, All|TBD|TCB, ILA, HSBC|Brief/Pitching
+Thảo|Health, Education|TBD|Biocodex, ĐH|Nurture`;
+
+  // MKT (Tố Trân — Sr. MKT Executive, report cho anh Sơn)
+  document.getElementById('f_mktMgr').value = 'Tố Trân (Sr. MKT Exec)';
+  document.getElementById('f_mktTarget').value = '14203000000'; // GP2 from QB target Q2
+  document.getElementById('f_mktActual').value = '500000000';  // 3.52% of 14.2B
+  document.getElementById('f_mkt_leads').value = '64';   // SQL Q2 QTD
+  document.getElementById('f_mkt_mql').value = '11';     // SQL cho BE (Enterprise)
+  document.getElementById('f_mkt_sql').value = '1';      // QB Q2 QTD (8%)
+  document.getElementById('f_mkt_content').value = '4';  // Bài SEO Q2 QTD (2/12 tuần trước, +2)
+  document.getElementById('f_mkt_campaign').value = '2'; // Campaign kết thúc (Ebook FMCG + Podcast FMCG)
+  document.getElementById('f_mkt_event').value = '1';    // Meta AI Webinar 23/4
+
+  document.getElementById('f_mktWS').value =
+`Sales Kits / Credential (priority tuần tới)|All team|On track
+Ebook Home — LDP launched, chờ duyệt social post|Huy|Blocked (chờ approve)
+PMAX AI Webinar 16/05 — tạm pending|Huy|Blocked (chưa rõ objective)
+Marketing OS — test data & optimize logic|Tố Trân|In progress
+Podcast Home content production|Vân + Huy|In progress`;
+
+  document.getElementById('f_mktMembers').value =
+`Tố Trân|Strategy, MKT OS, QB|OKR 3.09/5|▲ +0.31 WoW|2.78→3.09
+Tuyết Vân|Website, SEO, Content|OKR 2.46/5|▲ +0.73 WoW — bottleneck traffic|1.73→2.46
+Hà Minh Huy|Design, Webinar, Credential|OKR 2.05/5|▲ +0.03 WoW|2.02→2.05`;
+
+  // PN (Phát — Partnership Manager)
+  document.getElementById('f_pnMgr').value = 'Phát (Partnership Mgr)';
+  document.getElementById('f_pnTarget').value = '5000000000';   // GP2 Realised target Q2: 5B
+  document.getElementById('f_pnActual').value = '317200000';    // GP2 Realised QTD: 317.2M
+  document.getElementById('f_pn_new').value = '8';              // MOU Signed 8/10
+  document.getElementById('f_pn_referred').value = '19';        // Briefs A+P QTD
+  document.getElementById('f_pn_closed').value = '1';           // Contract QTD
+  document.getElementById('f_pn_meeting').value = '37';         // Meetings QTD
+  document.getElementById('f_pn_active').value = '11';          // Active partners W5
+
+  document.getElementById('f_pnWS').value =
+`VC → Contract sprint (Tân Á, Datbike, Toshiba)|Gia Bảo + Minh Thư|On track
+Lixco (Bondy Care) R2 follow-up — GP2 priority|Minh Thư|On track
+Traditional Strong Client Playbook (Biweb, Vtech)|Phát|In progress
+MOU push 8/10 → 10/10|Phát|On track
+Informa Markets co-branding evaluation|Gia Bảo|On track
+Vertical Mapping (6 verticals × 2 associations)|All PN|In progress
+AI Agent ideation (Thư + Bảo present W6)|Minh Thư + Gia Bảo|On track`;
+
+  document.getElementById('f_pnClients').value =
+`Lixco (Bondy Care)|7.5B QS|Quotation Sent|Minh Thư|R2 gửi 7/5 — priority cao nhất GP2
+Tân Á Đại Thành|TBD|Verbal Confirm|Gia Bảo|Process contract, TADT review HĐ 11/5
+Datbike|TBD|Verbal Confirm|Gia Bảo|Đang process contract
+Toshiba|TBD|Verbal Confirm|Minh Thư|Dự kiến ký 20/6
+TP-Link|TBD|Qualified Brief|Gia Bảo|KH đang xử lý nội bộ
+Hateco|TBD|Quotation Sent|Gia Bảo|Gửi Q2 7/5, KH đang review
+Prudential|TBD|Quotation Sent|Gia Bảo|Gửi 29/4, chờ confirm
+Betrimex (Cocoxim)|TBD|Quotation Sent|Minh Thư|Gửi R2 8/5`;
+
+  document.getElementById('f_pnMembers').value =
+`Phát (Manager)|Active BE, Strategy|OKR 2.29/5|GP2 QB 22.4B 248%|KPI 12.80%
+Minh Thư|PE, Active BE|OKR 2.43/5|GP2 QB 15.6B 654%|KPI 19.67%
+Gia Bảo|PE, Active BE|OKR 3.27/5|GP2 QB 6.8B 283%|KPI 32% — Top Performer`;
+}
+
+prefillData();
+saveData();
+</script>
+</body>
+</html>
